@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Иллион-Мастер: Matrix</title>
+    <style>
+        :root { --bg: #050505; --card: rgba(20, 20, 20, 0.9); --main: #00ff41; --text: #d1d1d1; }
+        .theme-666 { --bg: #200; --main: #ff0000; }
+        .theme-777 { --bg: #221100; --main: #ffcc00; }
+        .theme-42 { --bg: #000022; --main: #00ccff; }
+
+        body { font-family: 'Courier New', Courier, monospace; background: var(--bg); color: var(--text); margin: 0; overflow: hidden; display: flex; justify-content: center; align-items: center; height: 100vh; transition: 0.5s; }
+        
+        /* Холст для анимации на заднем плане */
+        #matrix { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; }
+
+        .container { background: var(--card); padding: 30px; border-radius: 20px; width: 90%; max-width: 400px; border: 1px solid var(--main); box-shadow: 0 0 20px var(--main); z-index: 10; backdrop-filter: blur(5px); }
+        h2 { color: var(--main); text-shadow: 0 0 5px var(--main); margin-bottom: 20px; }
+        input { padding: 12px; font-size: 20px; border-radius: 8px; width: 80%; border: 1px solid var(--main); background: #000; color: var(--main); text-align: center; margin-bottom: 15px; outline: none; }
+        button { padding: 12px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; text-transform: uppercase; margin: 5px; width: 90%; transition: 0.3s; }
+        #go { background: var(--main); color: #000; }
+        .rnd { background: #111; color: var(--main); border: 1px solid var(--main); font-size: 12px; }
+        .big-name { font-size: 28px; font-weight: bold; display: block; margin: 15px 0; color: #fff; text-shadow: 0 0 10px var(--main); }
+        .speak-btn { background: none; border: 1px solid var(--main); color: var(--main); padding: 5px 15px; border-radius: 5px; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+<canvas id="matrix"></canvas>
+
+<div class="container">
+    <h2 id="title">Иллион-Мастер 8.0</h2>
+    <input type="number" id="inp" placeholder="Степень n" inputmode="numeric">
+    <button id="go" onclick="run()">ВЗЛОМАТЬ ЧИСЛО</button>
+    <button class="rnd" onclick="randomP()">🎲 СЛУЧАЙНОЕ</button>
+    
+    <div id="res"></div>
+</div>
+
+<script>
+let currentName = "";
+const canvas = document.getElementById('matrix');
+const ctx = canvas.getContext('2d');
+
+canvas.height = window.innerHeight;
+canvas.width = window.innerWidth;
+
+let columns = Math.floor(canvas.width / 20);
+let drops = Array(columns).fill(1);
+let charSymbol = "0";
+
+function drawMatrix() {
+    ctx.fillStyle = "rgba(0, 0, 0, 0.05)";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    
+    ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--main');
+    ctx.font = "20px monospace";
+
+    for (let i = 0; i < drops.length; i++) {
+        const text = charSymbol;
+        ctx.fillText(text, i * 20, drops[i] * 20);
+
+        if (drops[i] * 20 > canvas.height && Math.random() > 0.975) {
+            drops[i] = 0;
+        }
+        drops[i]++;
+    }
+}
+
+let matrixInterval = setInterval(drawMatrix, 35);
+
+function run() {
+    const p = parseInt(document.getElementById('inp').value);
+    const res = document.getElementById('res');
+    
+    document.body.className = "";
+    charSymbol = "0";
+
+    if (p === 666) { setTheme("theme-666", "INFERNALIS", "6"); return; }
+    if (p === 777) { setTheme("theme-777", "GOLDEN LUCK", "$"); return; }
+    if (p === 42) { setTheme("theme-42", "ОТВЕТ НА ВСЁ", "42"); return; }
+
+    if (isNaN(p) || p < 1 || p % 3 !== 0) {
+        res.innerHTML = "<b style='color:red'>ОШИБКА ДОСТУПА</b>";
+        return;
+    }
+
+    // Логика имен (Классика)
+    if (p === 3) currentName = "Тысяча";
+    else if (p === 6) currentName = "Миллион";
+    else if (p === 9) currentName = "Миллиард";
+    else {
+        const x = (p / 3) - 1;
+        const uArr = ["", "ун", "до", "тре", "кватро", "квин", "секст", "септ", "окт", "нон"];
+        const tArr = ["", "деци", "вигинти", "тригинти", "квадрагинти", "квинквагинти", "сексагинти", "септуагинти", "октогинти", "нонагинти"];
+        const hArr = ["", "центи", "дуценти", "треценти", "квадрингенти", "квингенти", "сесценти", "септингенти", "октогенти", "нонгенти"];
+        
+        if (x === 100) currentName = "Центиллион";
+        else if (x === 1000) currentName = "Миллиаиллион";
+        else {
+            let name = uArr[x%10] + tArr[Math.floor(x/10)%10] + hArr[Math.floor(x/100)%10] + "ллион";
+            currentName = name.charAt(0).toUpperCase() + name.slice(1).replace("ллл", "лл");
+        }
+    }
+
+    res.innerHTML = `<span class="big-name">${currentName}</span>` +
+                    `<button class="speak-btn" onclick="speak()">🔊 ОЗВУЧИТЬ</button>`;
+}
+
+function setTheme(cls, n, symb) {
+    document.body.className = cls;
+    charSymbol = symb;
+    document.getElementById('res').innerHTML = `<span class="big-name">${n}</span>`;
+}
+
+function randomP() {
+    let p = (Math.floor(Math.random() * 20) + 1) * 3;
+    document.getElementById('inp').value = p;
+    run();
+}
+
+function speak() {
+    const p = document.getElementById('inp').value;
+    const ut = new SpeechSynthesisUtterance(`Десять в степени ${p} это ${currentName}`);
+    ut.lang = 'ru-RU';
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(ut);
+}
+
+window.addEventListener('resize', () => {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    columns = Math.floor(canvas.width / 20);
+    drops = Array(columns).fill(1);
+});
+</script>
+</body>
+</html>
+<link rel="manifest" href="data:application/json;base64,ewogICJuYW1lIjogIklsbGlvbiBNYXN0ZXIiLAogICJzaG9ydF9uYW1lIjogIklsbGlvbiIsCiAgInN0YXJ0X3VybCI6ICIuIiwKICAiZGlzcGxheSI6ICJzdGFuZGFsb25lIiwKICAiYmFja2dyb3VuZF9jb2xvciI6ICIjMDUwNTA1IiwKICAidGhlbWVfY29sb3IiOiAiIzAwZmY0MSIKfQ==">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
